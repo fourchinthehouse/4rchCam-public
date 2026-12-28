@@ -1,111 +1,45 @@
-# iOS 8–16 App
+<div align="center">
+  <img src="4rchCam/Assets.xcassets/AppIcon.appiconset/Icon-1024.png" width="128" alt="4rchCam app icon">
+  <h1>4rchCam</h1>
+  <p>Плёночные фильтры и камера в духе iOS 6.</p>
+  <p>
+    <img src="https://img.shields.io/badge/iOS-8%20%E2%80%93%2016-111?logo=apple&logoColor=white" alt="iOS 8–16">
+    <img src="https://img.shields.io/badge/Objective--C-UIKit-438EFF" alt="Objective-C and UIKit">
+    <img src="https://img.shields.io/badge/Фильтры-Core%20Image-CB6CE6" alt="Core Image filters">
+    <a href="https://github.com/fourchinthehouse/4rchCam-public/actions">
+      <img src="https://img.shields.io/badge/Сборка-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions build">
+    </a>
+  </p>
+</div>
 
-Базовый проект под iOS 8.0–16.x. Стек выбран исходя из этого диапазона:
+**4rchCam** — нативная камера на Objective-C и UIKit: снимает фото и видео с Core Image фильтрами, а интерфейс вдохновлён штатной камерой iOS 6.
 
-- **Native Objective-C + UIKit** — единственный реальный вариант для iOS 8.
-  SwiftUI требует iOS 13+, современный Swift/Xcode давно не таргетят iOS 8,
-  Flutter/React Native/Capacitor в актуальных версиях требуют iOS 12–13+.
-- Без storyboard-сцен (SceneDelegate — это iOS 13+): обычный AppDelegate + окно,
-  как в старых проектах. Так один и тот же код работает с iOS 8 до iOS 16.
-- Только API, доступные в iOS 8; всё новее — под проверку версии системы.
+## Возможности
 
-## Структура
-
-```
-4rchCam.xcodeproj/   Xcode-проект (deployment target 8.0)
-4rchCam/
-  main.m                 точка входа
-  AppDelegate.h/.m       создает окно и корневой экран
-  ViewController.h/.m    камера: превью, фото/видео, галерея-редактор
-  FilterEngine.h/.m      пресеты фильтров на CoreImage
-  Info.plist             права камеры/галереи, только портретная ориентация
-  PrivacyInfo.xcprivacy  манифест приватности (UserDefaults + SystemBootTime)
-  Assets.xcassets/       иконки приложения всех размеров (гл. затвор на тёмном)
-```
+- Живое превью с фильтрами, фото- и видеосъёмка.
+- VHS, Video8, Nokia, Kodak и Polaroid, а также классические цветовые пресеты.
+- Фронтальная и задняя камеры, вспышка, таймер, сетка, тап-фокус и зум.
+- Настройки качества, частоты кадров и соотношения сторон.
+- Выбор фото из медиатеки, редактирование и сохранение результата.
 
 ## Сборка
 
-На Windows iOS-приложение **не собирается** — нужен macOS + Xcode, либо облачный CI
-(GitHub Actions с macOS-runner, Codemagic):
+Нужны macOS и Xcode. Откройте `4rchCam.xcodeproj`, выберите схему `4rchCam` и соберите для симулятора или устройства. Для установки на устройство замените `com.example.4rchCam` на свой Bundle ID и настройте Signing & Capabilities.
 
-1. Открыть `4rchCam.xcodeproj` в Xcode.
-2. Выбрать свой Team в Signing & Capabilities и заменить bundle id
-   `com.example.4rchCam`.
-3. Собрать на симулятор/устройство.
+В [GitHub Actions](https://github.com/fourchinthehouse/4rchCam-public/actions) настроена сборка приложения для iOS Simulator без подписи. Если workflow завершится успешно, ZIP с `.app` будет доступен в Artifacts соответствующего запуска. Это не подписанный IPA и не готовый к установке на устройство пакет.
 
-Нюанс старых версий: актуальный Xcode уже не умеет deployment target ниже iOS 12 —
-поднимется предупреждение/ошибка при сборке. Код при этом совместим с API iOS 8,
-но настоящий бинарь под iOS 8 собирается только на старом Xcode (до 10.x) на старом macOS.
+> Проект выставляет deployment target iOS 8.0. Актуальный Xcode может не поддерживать настолько старую цель сборки; для совместимости с iOS 8 понадобится подходящая старая версия Xcode. Интерфейс ориентирован на портретную съёмку, видео записывается без звука.
 
-## Камера и фильтры
+## Структура
 
-Реализовано в `ViewController.m` + `FilterEngine.m` (AVFoundation + CoreImage):
+| Путь | Назначение |
+| --- | --- |
+| `4rchCam/ViewController.m` | Камера, интерфейс, съёмка и редактор |
+| `4rchCam/FilterEngine.m` | Core Image фильтры и обработка изображений |
+| `4rchCam/Info.plist` | Bundle-настройки и тексты разрешений |
+| `4rchCam/Assets.xcassets/` | Иконки приложения |
+| `.github/workflows/build.yml` | Облачная сборка для iOS Simulator |
 
-- живое превью с фильтром (каждый второй кадр, чтобы не перегружать старые телефоны);
-- фото с фильтром, видео с фильтром (кадры пишутся через AVAssetWriter);
-- обязательные фильтры: **VHS, Video8, Nokia, Kodak, Polaroid** (+ Original, Vintage,
-  Noir, Mono, Chrome, Fade, Film, Warm, Cool, Dramatic, Soft), слайдер интенсивности;
-- Polaroid при сохранении фото добавляет белую рамку; в превью и видео — только
-  цветовой эффект без рамки;
-- фронт/тыл камера, вспышка Off/On/Auto (для видео — фонарь), сетка, таймер 3/10с,
-  тап-фокус, pinch-зум;
-- редактор фото из галереи: выбор фото → фильтр/слайдер → сохранить;
-- просмотр результата в приложении: миниатюра слева открывает последнее фото
-  (Done/Edit) или последнее видео в плеере.
+## Конфиденциальность
 
-## Качество и соотношения сторон (кнопка Settings / Done)
-
-Как нативная камера: шторка с настройками, выбор сохраняется в NSUserDefaults.
-
-- Aspect фото: Full, 3:4, 1:1, 9:16. Aspect видео: Full, 1:1, 4:5, 3:4, 9:16, 4:3,
-  16:9, 17:9, 21:9 (кроп применяется в превью, фото и видео; быстрая смена — пилюля ▭ сверху).
-- Video: 720p / 1080p / 4K (пресет сессии + битрейт H.264 5/12/35 Мбит/с),
-  FPS 24/30/60 (активный формат устройства под выбранное разрешение).
-- Photo: High / Medium (макс. 2048) / Low (макс. 1024) — ресайз при экспорте.
-
-Настройки во время записи не меняются: соотношение фиксируется на старте записи.
-
-## Дизайн в стиле iOS 6
-
-Скевоморфный интерфейс по референсу штатной камеры iOS 6: глянцевые
-серебристые/синие пилюли с бликом и тенью текста, HelveticaNeue, белая
-полупроTransparent шторка опций с разделителями и свитчами ON/OFF, чёрная
-градиентная нижняя панель, белый овальный затвор (красный при записи),
-миниатюра плёнки слева, синий слайдер с глянцевым круглым thumb.
-
-Ограничения первой версии: видео без звука, только портрет; звук и точный захват
-в ландшафте — следующим шагом после проверки на реальном устройстве. Сборка
-проверяется только на Mac/Xcode — на этой Windows-машине компиляция недоступна.
-
-## Аудит по Apple-скиллам (security / release-review / ios / performance)
-
-Пройдено по чек-листам privacy-manifests, release-review, ui-review и
-performance; исправлено:
-
-- PrivacyInfo.xcprivacy (UserDefaults CA92.1, SystemBootTime 35F9.1 из-за
-  CACurrentMediaTime), ITSAppUsesNonExemptEncryption=false, версии из
-  MARKETING_VERSION/CURRENT_PROJECT_VERSION (1.0.0), сгенерированные иконки.
-- Safe-area сверху (кнопки не уезжают под чёлку/Dynamic Island), статус-бар
-  скрыт как у нативной камеры, таргеты увеличены (пилюли 40pt, сегменты 32pt).
-- Accessibility: метки затвора («Take photo / Start recording / Stop recording»),
-  галереи и Grid, trait Selected у всех переключателей; перерисовки в layout
-  только при изменении фреймов.
-
-Второй проход (багфикс): ToneCurve добивает хвост кривой последней точкой;
-ChromaShift с корректной альфой каналов; сканлайны/хромасдвиг/трекинг знают
-про повёрнутые фото (thread-local контекст ориентации) и не выделяют
-сотни мегабайт на 48MP; точка фокуса пересчитывается из кропа в полный
-сенсор с зеркалом фронт-камеры; таймер отменяется сменой режима и редактором.
-
-Перед сабмитом в App Store обновить вручную: bundle id и Team, скриншоты
-устройств, описание/ключевые слова, privacy labels в App Store Connect.
-
-## Дальше
-
-Настрой пресеты VHS/Video8/Nokia/Kodak/Polaroid под свой вкус (блоки в
-`FilterEngine.m`: `allPresets`). Калибровка второй версии — по открытым
-референсам: VHS luma ~3 МГц / chroma ~0.3 МГц и сдвиг цвета (filmcraft VHS
-Look spec), Kodak Portra community recipes (поднятые чёрные, свёрнутые блики,
-тёплые блики/холодные тени, мелкое зерно), Polaroid Color 600 datasheet и
-обзоры (≈3.5 стопа диапазона, нет чистых чёрного/белого, розовые блики,
-зелёные тени, почти без зерна). Точная доводка — по скриншотам с устройства.
+Камера запрашивает доступ для съёмки; медиатека — для выбора и сохранения фото и видео. Перед публикацией настройте собственные Bundle ID и Team, а также проверьте privacy labels в App Store Connect.
