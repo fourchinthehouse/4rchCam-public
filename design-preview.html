@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iOS 6 Camera — дизайн-мокап</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh; background: #2b2b2b;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 24px 12px;
+  }
+  .phone {
+    width: 375px; max-width: 94vw; height: 667px; max-height: 88vh;
+    background: #111; border-radius: 36px; padding: 12px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .screen {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    border-radius: 26px; background: #000; color: #222;
+  }
+  .statusbar {
+    height: 20px; background: linear-gradient(#4a4a4a, #161616);
+    color: #fff; font-size: 11px; font-weight: bold; text-shadow: 0 1px 1px #000;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
+    position: relative; z-index: 6;
+  }
+  .viewfinder {
+    position: absolute; inset: 20px 0 0 0;
+    background:
+      radial-gradient(ellipse at 18% 78%, rgba(0,0,0,.85) 0 34px, transparent 35px),
+      radial-gradient(ellipse at 72% 30%, rgba(255,255,255,.35), transparent 120px),
+      linear-gradient(160deg, #cbb59a 0%, #a98a68 34%, #7d6248 58%, #57402c 100%);
+  }
+  .dino { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%) rotate(8deg); font-size: 150px; filter: sepia(.45) saturate(1.2); opacity: .95; }
+  .desk-edge { position: absolute; left: 0; right: 0; top: 58%; height: 2px; background: rgba(255,255,255,.25); }
+  .focus {
+    position: absolute; left: 56%; top: 34%; width: 70px; height: 70px;
+    border: 2px solid #ffe45e; border-radius: 4px; box-shadow: 0 0 0 1px rgba(0,0,0,.35);
+  }
+  .pill {
+    appearance: none; border: 1px solid #5a5a5a; border-radius: 18px; height: 36px;
+    padding: 0 14px; font: bold 14px "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #222; text-shadow: 0 1px 0 rgba(255,255,255,.7);
+    background: linear-gradient(#fdfdfd, #cfcfcf);
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0,0,0,.45);
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .pill:active { background: linear-gradient(#d9d9d9, #a8a8a8); }
+  .pill.selected {
+    color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.4);
+    background: linear-gradient(#74a9de, #2e64b0); border-color: #244a75;
+  }
+  .topbar {
+    position: absolute; top: 30px; left: 10px; right: 10px; z-index: 5;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .topbar .pill { min-width: 76px; }
+  .sheet {
+    position: absolute; top: 78px; left: 12px; right: 12px; z-index: 4;
+    background: linear-gradient(rgba(250,250,250,.97), rgba(214,214,214,.97));
+    border: 1px solid #8f8f8f; border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.45), inset 0 1px 0 #fff;
+    padding: 8px 12px 12px; color: #222;
+  }
+  .sheet h1 { margin: 0 0 4px; font-size: 16px; text-align: center; text-shadow: 0 1px 0 #fff; }
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 7px 0; border-top: 1px solid rgba(0,0,0,.12);
+    font-size: 14px; font-weight: bold; text-shadow: 0 1px 0 #fff;
+  }
+  .row:first-of-type { border-top: 0; }
+  .row .label { min-width: 52px; }
+  .group { display: flex; gap: 4px; overflow: hidden; }
+  .mini {
+    border: 1px solid #666; border-radius: 6px; height: 28px; padding: 0 10px;
+    font: bold 12px "Helvetica Neue", Helvetica, Arial, sans-serif; color: #222;
+    background: linear-gradient(#fff, #c6c6c6); box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0,0,0,.25);
+    white-space: nowrap;
+  }
+  .mini.selected { color: #fff; background: linear-gradient(#74a9de, #2e64b0); border-color: #244a75; text-shadow: 0 1px 1px rgba(0,0,0,.4); }
+  .mini.pillshape { border-radius: 14px; }
+  .bottombar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 196px; z-index: 5;
+    background: linear-gradient(#2e2e2e, #050505);
+    border-top: 1px solid rgba(255,255,255,.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+    padding: 8px 10px 10px; color: #fff;
+  }
+  .filters { display: flex; gap: 6px; overflow: hidden; padding-bottom: 8px; }
+  .filters .pill { height: 34px; border-radius: 17px; font-size: 13px; flex: 0 0 auto; }
+  .effect { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: bold; text-shadow: 0 1px 1px #000; padding: 0 2px 10px; }
+  .track { position: relative; flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(#e8e8e8, #bdbdbd); box-shadow: inset 0 1px 2px rgba(0,0,0,.35); }
+  .track:before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 3px; background: linear-gradient(#6ea3d8, #2e64b0); }
+  .thumb {
+    position: absolute; left: 35%; top: 50%; width: 24px; height: 24px; margin-top: -13px;
+    border-radius: 50%; background: linear-gradient(#fff, #b9b9b9); border: 1px solid #777;
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0,0,0,.5), inset 0 -3px 5px rgba(0,0,0,.18);
+  }
+  .controls { position: relative; height: 84px; }
+  .gallery-btn {
+    position: absolute; left: 6px; top: 14px; width: 56px; height: 56px; border-radius: 6px;
+    border: 2px solid rgba(255,255,255,.85); box-shadow: 0 1px 3px rgba(0,0,0,.6);
+    background: linear-gradient(150deg, #d8b98d, #6f7f4f 55%, #38512e);
+    display: flex; align-items: flex-end; justify-content: center; font-size: 22px; padding-bottom: 2px;
+  }
+  .shutter {
+    position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+    width: 112px; height: 56px; border-radius: 28px; border: 2px solid #6f6f6f;
+    background: linear-gradient(#ffffff, #cfcfcf);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -6px 10px rgba(0,0,0,.18), 0 2px 4px rgba(0,0,0,.55);
+    display: flex; align-items: center; justify-content: center; font-size: 24px; color: #333;
+  }
+  .switch-btn {
+    position: absolute; right: 6px; top: 14px; width: 56px; height: 56px; border-radius: 8px;
+    border: 1px solid #5a5a5a; background: linear-gradient(#fdfdfd, #c9c9c9); color: #222;
+    display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: bold;
+    text-shadow: 0 1px 0 #fff; box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0,0,0,.5);
+  }
+  .modes { display: flex; justify-content: center; gap: 0; margin-top: 2px; }
+  .modes .mini { height: 28px; border-radius: 6px; width: 85px; }
+  .modes .mini:first-child { border-radius: 6px 0 0 6px; }
+  .modes .mini:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+  .caption { color: #bbb; font-size: 13px; text-align: center; max-width: 560px; line-height: 1.45; }
+  .caption b { color: #fff; }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="screen">
+      <div class="viewfinder">
+        <div class="desk-edge"></div>
+        <div class="dino">🦖</div>
+        <div class="focus"></div>
+      </div>
+
+      <div class="statusbar"><span>📶 carrier</span><span>9:41</span><span>🔋 ▓▓▓░</span></div>
+
+      <div class="topbar">
+        <button class="pill">⚡ Auto</button>
+        <button class="pill">Done</button>
+        <button class="pill">▭ 3:4</button>
+      </div>
+
+      <div class="sheet">
+        <h1>Camera Settings</h1>
+        <div class="row"><span class="label">Grid</span><button class="mini selected pillshape">ON</button></div>
+        <div class="row"><span class="label">Timer</span><span class="group"><button class="mini selected">Off</button><button class="mini">3s</button><button class="mini">10s</button></span></div>
+        <div class="row"><span class="label">Aspect</span><span class="group"><button class="mini">Full</button><button class="mini selected">3:4</button><button class="mini">1:1</button><button class="mini">9:16</button><button class="mini">21:9</button></span></div>
+        <div class="row"><span class="label">Video</span><span class="group"><button class="mini">720p</button><button class="mini selected">1080p</button><button class="mini">4K</button></span></div>
+        <div class="row"><span class="label">FPS</span><span class="group"><button class="mini">24</button><button class="mini selected">30</button><button class="mini">60</button></span></div>
+        <div class="row"><span class="label">Photo</span><span class="group"><button class="mini selected">High</button><button class="mini">Medium</button><button class="mini">Low</button></span></div>
+      </div>
+
+      <div class="bottombar">
+        <div class="filters">
+          <button class="pill">Original</button>
+          <button class="pill selected">VHS</button>
+          <button class="pill">Video8</button>
+          <button class="pill">Nokia</button>
+          <button class="pill">Kodak</button>
+          <button class="pill">Polaroid</button>
+        </div>
+        <div class="effect"><span>Effect</span><div class="track"><div class="thumb"></div></div><span>100%</span></div>
+        <div class="controls">
+          <div class="gallery-btn">🦖</div>
+          <div class="shutter">📷</div>
+          <div class="switch-btn">⇄</div>
+        </div>
+        <div class="modes">
+          <button class="mini selected">Photo</button>
+          <button class="mini">Video</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption"><b>Мокап дизайна iOS 6</b> — это превью интерфейса, а не скриншот сборки. Настоящее приложение собирается на Mac в Xcode; здесь видно расположение кнопок, шторку настроек, фильтры и затвор.</p>
+</body>
+</html>
